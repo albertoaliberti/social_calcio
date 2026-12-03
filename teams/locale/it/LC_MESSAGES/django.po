@@ -1,0 +1,89 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 19:01+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+#: .\teams\models.py:21
+msgid "name"
+msgstr "nome"
+
+#: .\teams\models.py:22 .\teams\models.py:94
+msgid "club"
+msgstr "società"
+
+#: .\teams\models.py:25 .\teams\models.py:50 .\teams\models.py:69
+msgid "team"
+msgstr "squadra"
+
+#: .\teams\models.py:26
+msgid "teams"
+msgstr "squadre"
+
+#: .\teams\models.py:35
+msgid "start date"
+msgstr "data di inizio"
+
+#: .\teams\models.py:36
+msgid "end date"
+msgstr "data di fine"
+
+#: .\teams\models.py:49
+msgid "player"
+msgstr "calciatore"
+
+#: .\teams\models.py:53
+msgid "registration"
+msgstr "tesseramento"
+
+#: .\teams\models.py:54
+msgid "registrations"
+msgstr "tesseramenti"
+
+#: .\teams\models.py:68
+msgid "coach"
+msgstr "allenatore"
+
+#: .\teams\models.py:72
+msgid "assignment"
+msgstr "incarico"
+
+#: .\teams\models.py:73
+msgid "assignments"
+msgstr "incarichi"
+
+#: .\teams\models.py:88
+msgid "President"
+msgstr "Presidente"
+
+#: .\teams\models.py:89
+msgid "Administrator"
+msgstr "Amministratore"
+
+#: .\teams\models.py:92
+msgid "executive"
+msgstr "dirigente"
+
+#: .\teams\models.py:95
+msgid "role"
+msgstr "ruolo"
+
+#: .\teams\models.py:98
+msgid "directorship"
+msgstr "dirigenza"
+
+#: .\teams\models.py:99
+msgid "directorships"
+msgstr "storico dirigenze"
