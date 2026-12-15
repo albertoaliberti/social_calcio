@@ -1,20 +1,54 @@
 """
-Teams and their history.
+Teams and the users' history with them.
 
 From the ER diagrams:
 - Team         -> SQUADRA, owned by exactly one Club (SOCIETA_POSSIEDE).
-- Registration -> TESSERAMENTO, a player registered with a team for a period.
-- Assignment   -> INCARICO, a coach working for a team for a period.
-- Directorship -> STORICO_DIRIGENZA, an executive running a club for a period.
+- Registration -> TESSERAMENTO, a user registered as a player with a team.
+- Assignment   -> INCARICO, a user working as a coach for a team.
+- Directorship -> STORICO_DIRIGENZA, a user running a club as an executive.
 
-A period with no end date is still ongoing.
+These periods are what gives a user their roles: a period with no end date is
+still ongoing, so the user currently has that role.
+
+Overlap rules are PostgreSQL exclusion constraints, so the database enforces
+them (also under concurrent requests) and Django shows them as validation
+errors in forms (Model.validate_constraints):
+- a player has one registration at a time;
+- a coach has no overlapping assignments on the same team,
+  and a team has one head coach at a time;
+- an executive has no overlapping directorships in the same club,
+  and a club has one president at a time.
 """
 
+from django.conf import settings
+from django.contrib.postgres.constraints import ExclusionConstraint
+from django.contrib.postgres.fields import DateRangeField, RangeBoundary, RangeOperators
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 
-from users.models import Club, Coach, Executive, Player
+from users.models import Club
+
+
+class Position(models.TextChoices):
+    GOALKEEPER = "GK", _("Goalkeeper")
+    DEFENDER = "DF", _("Defender")
+    MIDFIELDER = "MF", _("Midfielder")
+    FORWARD = "FW", _("Forward")
+
+
+class CoachType(models.TextChoices):
+    HEAD = "head", _("Head coach")
+    ASSISTANT = "assistant", _("Assistant coach")
+    GOALKEEPER = "goalkeeper", _("Goalkeeper coach")
+    FITNESS = "fitness", _("Fitness coach")
+    OTHER = "other", _("Other")
+
+
+class DirectorshipRole(models.TextChoices):
+    PRESIDENT = "president", _("President")
+    ADMINISTRATOR = "administrator", _("Administrator")
 
 
 class Team(models.Model):
@@ -29,11 +63,44 @@ class Team(models.Model):
         return self.name
 
 
+# --- periods -----------------------------------------------------------------
+
+def no_overlap(name, *same_fields, message, condition=None):
+    """Exclusion constraint: rows with equal `same_fields` cannot have
+    overlapping [start_date, end_date] periods (both ends inclusive)."""
+    # PostgreSQL DATERANGE(start, end, '[]'); a NULL end means unbounded.
+    period = models.Func(
+        "start_date",
+        "end_date",
+        RangeBoundary(inclusive_upper=True),
+        function="DATERANGE",
+        output_field=DateRangeField(),
+    )
+    return ExclusionConstraint(
+        name=name,
+        expressions=[
+            (period, RangeOperators.OVERLAPS),
+            *((field, RangeOperators.EQUAL) for field in same_fields),
+        ],
+        condition=condition,
+        # outdated type stubs: the parameter exists since Django 4.1
+        violation_error_message=message,  # pyright: ignore[reportCallIssue]
+    )
+
+
+class PeriodQuerySet(models.QuerySet):
+    def current(self):
+        """Periods still ongoing (no end date)."""
+        return self.filter(end_date__isnull=True)
+
+
 class Period(models.Model):
     """Abstract base: a time span that may still be ongoing (no end date)."""
 
     start_date = models.DateField(_("start date"))
     end_date = models.DateField(_("end date"), null=True, blank=True)
+
+    objects = PeriodQuerySet.as_manager()
 
     class Meta:
         abstract = True
@@ -44,19 +111,32 @@ class Period(models.Model):
             ),
         ]
 
+    def clean(self):
+        # Reported on the field so that Django skips the overlap constraints:
+        # PostgreSQL cannot even build a date range that ends before it starts.
+        super().clean()
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValidationError(
+                {"end_date": _("The end date cannot be before the start date.")}
+            )
+
 
 class Registration(Period):
-    player = models.ForeignKey(Player, on_delete=models.CASCADE, verbose_name=_("player"))
+    player = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, verbose_name=_("player")
+    )
     team = models.ForeignKey(Team, on_delete=models.CASCADE, verbose_name=_("team"))
+    position = models.CharField(_("position"), max_length=2, choices=Position.choices)
 
     class Meta(Period.Meta):
         verbose_name = _("registration")
         verbose_name_plural = _("registrations")
         constraints = [
             *Period.Meta.constraints,
-            # TESSERAMENTO is identified by the player and the start date
-            models.UniqueConstraint(
-                fields=["player", "start_date"], name="registration_unique_player_start"
+            no_overlap(
+                "registration_no_overlap_player",
+                "player",
+                message=_("This player already has a registration in this period."),
             ),
         ]
 
@@ -65,17 +145,30 @@ class Registration(Period):
 
 
 class Assignment(Period):
-    coach = models.ForeignKey(Coach, on_delete=models.CASCADE, verbose_name=_("coach"))
+    coach = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, verbose_name=_("coach")
+    )
     team = models.ForeignKey(Team, on_delete=models.CASCADE, verbose_name=_("team"))
+    coach_type = models.CharField(
+        _("coach type"), max_length=10, choices=CoachType.choices
+    )
 
     class Meta(Period.Meta):
         verbose_name = _("assignment")
         verbose_name_plural = _("assignments")
         constraints = [
             *Period.Meta.constraints,
-            # INCARICO is identified by the coach and the start date
-            models.UniqueConstraint(
-                fields=["coach", "start_date"], name="assignment_unique_coach_start"
+            no_overlap(
+                "assignment_no_overlap_coach_team",
+                "coach",
+                "team",
+                message=_("This coach already has an assignment with this team in this period."),
+            ),
+            no_overlap(
+                "assignment_one_head_coach",
+                "team",
+                condition=Q(coach_type=CoachType.HEAD),
+                message=_("This team already has a head coach in this period."),
             ),
         ]
 
@@ -84,25 +177,28 @@ class Assignment(Period):
 
 
 class Directorship(Period):
-    class Role(models.TextChoices):
-        PRESIDENT = "president", _("President")
-        ADMINISTRATOR = "administrator", _("Administrator")
-
     executive = models.ForeignKey(
-        Executive, on_delete=models.CASCADE, verbose_name=_("executive")
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, verbose_name=_("executive")
     )
     club = models.ForeignKey(Club, on_delete=models.CASCADE, verbose_name=_("club"))
-    role = models.CharField(_("role"), max_length=13, choices=Role.choices)
+    role = models.CharField(_("role"), max_length=13, choices=DirectorshipRole.choices)
 
     class Meta(Period.Meta):
         verbose_name = _("directorship")
         verbose_name_plural = _("directorships")
         constraints = [
             *Period.Meta.constraints,
-            # STORICO_DIRIGENZA is identified by executive, club and start date
-            models.UniqueConstraint(
-                fields=["executive", "club", "start_date"],
-                name="directorship_unique_executive_club_start",
+            no_overlap(
+                "directorship_no_overlap_executive_club",
+                "executive",
+                "club",
+                message=_("This executive already has a role in this club in this period."),
+            ),
+            no_overlap(
+                "directorship_one_president",
+                "club",
+                condition=Q(role=DirectorshipRole.PRESIDENT),
+                message=_("This club already has a president in this period."),
             ),
         ]
 

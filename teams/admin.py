@@ -5,18 +5,16 @@ from .models import Assignment, Directorship, Registration, Team
 
 # --- inlines -----------------------------------------------------------------
 
-class PeriodInline(admin.TabularInline):
+class RegistrationInline(admin.TabularInline):
+    model = Registration
+    autocomplete_fields = ("player",)
     extra = 0
 
 
-class RegistrationInline(PeriodInline):
-    model = Registration
-    autocomplete_fields = ("player",)
-
-
-class AssignmentInline(PeriodInline):
+class AssignmentInline(admin.TabularInline):
     model = Assignment
     autocomplete_fields = ("coach",)
+    extra = 0
 
 
 # --- admins ------------------------------------------------------------------
@@ -37,26 +35,26 @@ class PeriodAdmin(admin.ModelAdmin):
 
 @admin.register(Registration)
 class RegistrationAdmin(PeriodAdmin):
-    list_display = ("player", "team", "start_date", "end_date")
-    list_filter = ("team",)
-    search_fields = ("player__user__username", "team__name")
+    list_display = ("player", "team", "position", "start_date", "end_date")
+    list_filter = ("position", "team")
+    search_fields = ("player__username", "team__name")
     autocomplete_fields = ("player", "team")
-    list_select_related = ("player__user", "team")
+    list_select_related = ("player", "team")
 
 
 @admin.register(Assignment)
 class AssignmentAdmin(PeriodAdmin):
-    list_display = ("coach", "team", "start_date", "end_date")
-    list_filter = ("team",)
-    search_fields = ("coach__user__username", "team__name")
+    list_display = ("coach", "team", "coach_type", "start_date", "end_date")
+    list_filter = ("coach_type", "team")
+    search_fields = ("coach__username", "team__name")
     autocomplete_fields = ("coach", "team")
-    list_select_related = ("coach__user", "team")
+    list_select_related = ("coach", "team")
 
 
 @admin.register(Directorship)
 class DirectorshipAdmin(PeriodAdmin):
     list_display = ("executive", "club", "role", "start_date", "end_date")
     list_filter = ("role", "club")
-    search_fields = ("executive__user__username", "club__name")
+    search_fields = ("executive__username", "club__name")
     autocomplete_fields = ("executive", "club")
-    list_select_related = ("executive__user", "club")
+    list_select_related = ("executive", "club")

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 19:01+0100\n"
+"POT-Creation-Date: 2026-12-15 15:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,162 +17,114 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: .\users\admin.py:57
+#: .\users\admin.py:48
 msgid "Personal info"
 msgstr "Dati personali"
 
-#: .\users\admin.py:61
+#: .\users\admin.py:51
+msgid "Body data"
+msgstr "Dati fisici"
+
+#: .\users\admin.py:52
+msgid "Parent authorization"
+msgstr "Autorizzazione del genitore"
+
+#: .\users\admin.py:54
 msgid "Permissions"
 msgstr "Permessi"
 
-#: .\users\admin.py:64
+#: .\users\admin.py:57
 msgid "Important dates"
 msgstr "Date importanti"
 
-#: .\users\admin.py:85
+#: .\users\admin.py:78
 msgid "roles"
 msgstr "ruoli"
 
-#: .\users\admin.py:88
+#: .\users\admin.py:80
 msgid "guest"
 msgstr "ospite"
 
-#: .\users\models.py:26
+#: .\users\models.py:19
 msgid "Male"
 msgstr "Maschio"
 
-#: .\users\models.py:27
+#: .\users\models.py:20
 msgid "Female"
 msgstr "Femmina"
 
-#: .\users\models.py:28 .\users\models.py:182
+#: .\users\models.py:21
 msgid "Other"
 msgstr "Altro"
 
-#: .\users\models.py:31
+#: .\users\models.py:24
 msgid "email address"
 msgstr "indirizzo email"
 
-#: .\users\models.py:34
+#: .\users\models.py:27
 msgid "first name"
 msgstr "nome"
 
-#: .\users\models.py:35
+#: .\users\models.py:28
 msgid "last name"
 msgstr "cognome"
 
-#: .\users\models.py:36
+#: .\users\models.py:29
 msgid "birth date"
 msgstr "data di nascita"
 
-#: .\users\models.py:37
+#: .\users\models.py:30
 msgid "gender"
 msgstr "sesso"
 
-#: .\users\models.py:43 .\users\models.py:118
-msgid "user"
-msgstr "utente"
-
-#: .\users\models.py:44
-msgid "users"
-msgstr "utenti"
-
-#: .\users\models.py:130 .\users\models.py:157
-msgid "parent"
-msgstr "genitore"
-
-#: .\users\models.py:131
-msgid "parents"
-msgstr "genitori"
-
-#: .\users\models.py:136
-msgid "Goalkeeper"
-msgstr "Portiere"
-
-#: .\users\models.py:137
-msgid "Defender"
-msgstr "Difensore"
-
-#: .\users\models.py:138
-msgid "Midfielder"
-msgstr "Centrocampista"
-
-#: .\users\models.py:139
-msgid "Forward"
-msgstr "Attaccante"
-
-#: .\users\models.py:141
-msgid "position"
-msgstr "ruolo"
-
-#: .\users\models.py:145
+#: .\users\models.py:34
 msgid "weight (kg)"
 msgstr "peso (kg)"
 
-#: .\users\models.py:147
+#: .\users\models.py:36
 msgid "height (cm)"
 msgstr "altezza (cm)"
 
-#: .\users\models.py:159
-msgid "authorization date"
-msgstr "data di autorizzazione"
+#: .\users\models.py:46 .\users\models.py:100
+msgid "parent"
+msgstr "genitore"
 
-#: .\users\models.py:162
+#: .\users\models.py:49
+msgid "parent authorization date"
+msgstr "data di autorizzazione del genitore"
+
+#: .\users\models.py:56 .\users\models.py:116
+msgid "user"
+msgstr "utente"
+
+#: .\users\models.py:57
+msgid "users"
+msgstr "utenti"
+
+#: .\users\models.py:97
 msgid "player"
 msgstr "calciatore"
 
-#: .\users\models.py:163
-msgid "players"
-msgstr "calciatori"
-
-#: .\users\models.py:178
-msgid "Head coach"
-msgstr "Primo allenatore"
-
-#: .\users\models.py:179
-msgid "Assistant coach"
-msgstr "Vice allenatore"
-
-#: .\users\models.py:180
-msgid "Goalkeeper coach"
-msgstr "Preparatore dei portieri"
-
-#: .\users\models.py:181
-msgid "Fitness coach"
-msgstr "Preparatore atletico"
-
-#: .\users\models.py:184
-msgid "coach type"
-msgstr "tipo di allenatore"
-
-#: .\users\models.py:187
+#: .\users\models.py:98
 msgid "coach"
 msgstr "allenatore"
 
-#: .\users\models.py:188
-msgid "coaches"
-msgstr "allenatori"
-
-#: .\users\models.py:193
+#: .\users\models.py:99
 msgid "executive"
 msgstr "dirigente"
 
-#: .\users\models.py:194
-msgid "executives"
-msgstr "dirigenti"
-
-#: .\users\models.py:198
-msgid "club name"
-msgstr "nome della società"
-
-#: .\users\models.py:199
-msgid "VAT number"
-msgstr "partita IVA"
-
-#: .\users\models.py:202
+#: .\users\models.py:101 .\users\models.py:122
 msgid "club"
 msgstr "società"
 
-#: .\users\models.py:203
+#: .\users\models.py:118
+msgid "club name"
+msgstr "nome della società"
+
+#: .\users\models.py:119
+msgid "VAT number"
+msgstr "partita IVA"
+
+#: .\users\models.py:123
 msgid "clubs"
 msgstr "società"

@@ -1,18 +1,13 @@
 """
 Users of the social network.
 
-User generalization (partial, overlapping) from the ER diagrams:
-- User -> base user. With no linked profile it is a GUEST (minimum permissions).
-- Player, Coach, Parent, Executive, Club -> specific profiles, 1:1 with User.
-
-A user can have several profiles at once (e.g. player and coach), so the
-"type" is not a field: it is derived from which profiles exist.
-Generic tables (posts, comments, likes, follows, notifications) point to
-settings.AUTH_USER_MODEL; specific ones (registrations, appointments, stats)
-point to the profile.
+There is a single generic User plus the Club account (1:1 with User).
+Roles are not stored on the user: they are derived from the open periods in
+the teams history (Registration -> player, Assignment -> coach,
+Directorship -> executive), so a user can change role over time and the
+history is kept. A user with no role is a GUEST (minimum permissions).
 """
 
-from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models import Q
@@ -20,8 +15,6 @@ from django.utils.translation import gettext_lazy as _
 
 
 class User(AbstractUser):
-    """Base user. On its own it represents a GUEST."""
-
     class Gender(models.TextChoices):
         MALE = "M", _("Male")
         FEMALE = "F", _("Female")
@@ -36,169 +29,98 @@ class User(AbstractUser):
     birth_date = models.DateField(_("birth date"))
     gender = models.CharField(_("gender"), max_length=1, choices=Gender.choices)
 
-    # for CLI
-    REQUIRED_FIELDS = ["email", "first_name", "last_name", "birth_date", "gender"]
-
-    class Meta:
-        verbose_name = _("user")
-        verbose_name_plural = _("users")
-
-    # --- roles ---------------------------------------------------------------
-    # Roles are derived from the model metadata (the reverse one-to-one
-    # relations to the Profile subclasses), so adding a new profile model
-    # automatically makes it a role: no hardcoded names to keep in sync.
-
-    @classmethod
-    def profile_relations(cls):
-        """Reverse one-to-one relations from User to every Profile subclass."""
-        return [
-            rel
-            for rel in cls._meta.related_objects
-            if rel.one_to_one and issubclass(rel.related_model, Profile)
-        ]
-
-    def get_profile(self, profile_model):
-        """The user's profile of the given model, or None if missing."""
-        for rel in self.profile_relations():
-            if rel.related_model is profile_model:
-                # RelatedObjectDoesNotExist is an AttributeError -> default None
-                return getattr(self, rel.get_accessor_name(), None)
-        raise ValueError(f"{profile_model!r} is not a Profile model")
-
-    def has_profile(self, profile_model):
-        return self.get_profile(profile_model) is not None
-
-    @property
-    def profiles(self):
-        """All the user's profile instances; empty for a guest."""
-        return [
-            profile
-            for rel in self.profile_relations()
-            if (profile := getattr(self, rel.get_accessor_name(), None)) is not None
-        ]
-
-    @property
-    def roles(self):
-        """Profile models (classes) the user has, e.g. [Player, Coach]."""
-        return [type(profile) for profile in self.profiles]
-
-    @property
-    def is_guest(self):
-        """Base user without any specific profile: minimum permissions."""
-        return not self.profiles
-
-    @property
-    def is_player(self):
-        return self.has_profile(Player)
-
-    @property
-    def is_coach(self):
-        return self.has_profile(Coach)
-
-    @property
-    def is_parent(self):
-        return self.has_profile(Parent)
-
-    @property
-    def is_executive(self):
-        return self.has_profile(Executive)
-
-    @property
-    def is_club(self):
-        return self.has_profile(Club)
-
-
-class Profile(models.Model):
-    """Abstract base for profiles: the PK is the user's id."""
-
-    user = models.OneToOneField(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        primary_key=True,
-        verbose_name=_("user"),
-    )
-
-    class Meta:
-        abstract = True
-
-    def __str__(self):
-        return f"{self._meta.verbose_name}: {self.user}"
-
-
-class Parent(Profile):
-    class Meta(Profile.Meta):
-        verbose_name = _("parent")
-        verbose_name_plural = _("parents")
-
-
-class Player(Profile):
-    class Position(models.TextChoices):
-        GOALKEEPER = "GK", _("Goalkeeper")
-        DEFENDER = "DF", _("Defender")
-        MIDFIELDER = "MF", _("Midfielder")
-        FORWARD = "FW", _("Forward")
-
-    position = models.CharField(_("position"), max_length=2, choices=Position.choices)
-
     # body data (optional)
     weight = models.DecimalField(
         _("weight (kg)"), max_digits=4, decimal_places=1, null=True, blank=True
     )
     height = models.PositiveSmallIntegerField(_("height (cm)"), null=True, blank=True)
 
-    # PARENT_AUTHORIZES: each player has at most one authorizing parent,
-    # a parent can authorize several players.
+    # PARENT_AUTHORIZES: a minor has at most one authorizing parent,
+    # a parent can authorize several minors.
     parent = models.ForeignKey(
-        Parent,
+        "self",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name="authorized_players",
+        related_name="children",
         verbose_name=_("parent"),
     )
-    authorization_date = models.DateField(_("authorization date"), null=True, blank=True)
+    parent_authorization_date = models.DateField(
+        _("parent authorization date"), null=True, blank=True
+    )
 
-    class Meta(Profile.Meta):
-        verbose_name = _("player")
-        verbose_name_plural = _("players")
+    # for createsuperuser
+    REQUIRED_FIELDS = ["email", "first_name", "last_name", "birth_date", "gender"]
+
+    class Meta:
+        verbose_name = _("user")
+        verbose_name_plural = _("users")
         constraints = [
-            # parent and authorization_date are either both set or both empty
+            # parent and authorization date are either both set or both empty
             models.CheckConstraint(
                 condition=(
-                    Q(parent__isnull=True, authorization_date__isnull=True)
-                    | Q(parent__isnull=False, authorization_date__isnull=False)
+                    Q(parent__isnull=True, parent_authorization_date__isnull=True)
+                    | Q(parent__isnull=False, parent_authorization_date__isnull=False)
                 ),
-                name="player_authorization_complete",
+                name="user_parent_authorization_complete",
             ),
         ]
 
+    # --- roles (derived from the current periods) ------------------------------
+    # The reverse relations (registration_set, children, ...) are added by Django
+    # at startup, so the type checker cannot see them.
 
-class Coach(Profile):
-    class CoachType(models.TextChoices):
-        HEAD = "head", _("Head coach")
-        ASSISTANT = "assistant", _("Assistant coach")
-        GOALKEEPER = "goalkeeper", _("Goalkeeper coach")
-        FITNESS = "fitness", _("Fitness coach")
-        OTHER = "other", _("Other")
+    @property
+    def is_player(self):
+        return self.registration_set.current().exists()  # pyright: ignore[reportAttributeAccessIssue]
 
-    coach_type = models.CharField(_("coach type"), max_length=10, choices=CoachType.choices)
+    @property
+    def is_coach(self):
+        return self.assignment_set.current().exists()  # pyright: ignore[reportAttributeAccessIssue]
 
-    class Meta(Profile.Meta):
-        verbose_name = _("coach")
-        verbose_name_plural = _("coaches")
+    @property
+    def is_executive(self):
+        return self.directorship_set.current().exists()  # pyright: ignore[reportAttributeAccessIssue]
+
+    @property
+    def is_parent(self):
+        return self.children.exists()  # pyright: ignore[reportAttributeAccessIssue]
+
+    @property
+    def is_club(self):
+        return Club.objects.filter(user=self).exists()
+
+    @property
+    def roles(self):
+        """Translated names of the user's current roles; empty for a guest."""
+        return [
+            label
+            for label, has_role in (
+                (_("player"), self.is_player),
+                (_("coach"), self.is_coach),
+                (_("executive"), self.is_executive),
+                (_("parent"), self.is_parent),
+                (_("club"), self.is_club),
+            )
+            if has_role
+        ]
+
+    @property
+    def is_guest(self):
+        """No current role: minimum permissions."""
+        return not self.roles
 
 
-class Executive(Profile):
-    class Meta(Profile.Meta):
-        verbose_name = _("executive")
-        verbose_name_plural = _("executives")
+class Club(models.Model):
+    """Club account: a user that represents a football club (SOCIETA)."""
 
-
-class Club(Profile):
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, primary_key=True, verbose_name=_("user")
+    )
     name = models.CharField(_("club name"), max_length=200)
     vat_number = models.CharField(_("VAT number"), max_length=11, unique=True)
 
-    class Meta(Profile.Meta):
+    class Meta:
         verbose_name = _("club")
         verbose_name_plural = _("clubs")
 
