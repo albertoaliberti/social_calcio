@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:29+0100\n"
+"POT-Creation-Date: 2026-12-15 17:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,18 +30,22 @@ msgid "Parent authorization"
 msgstr "Autorizzazione del genitore"
 
 #: .\users\admin.py:54
+msgid "Notification preferences"
+msgstr "Preferenze notifiche"
+
+#: .\users\admin.py:67
 msgid "Permissions"
 msgstr "Permessi"
 
-#: .\users\admin.py:57
+#: .\users\admin.py:70
 msgid "Important dates"
 msgstr "Date importanti"
 
-#: .\users\admin.py:78
+#: .\users\admin.py:91
 msgid "roles"
 msgstr "ruoli"
 
-#: .\users\admin.py:80
+#: .\users\admin.py:93
 msgid "guest"
 msgstr "ospite"
 
@@ -85,7 +89,7 @@ msgstr "peso (kg)"
 msgid "height (cm)"
 msgstr "altezza (cm)"
 
-#: .\users\models.py:46 .\users\models.py:100
+#: .\users\models.py:46 .\users\models.py:110
 msgid "parent"
 msgstr "genitore"
 
@@ -93,38 +97,62 @@ msgstr "genitore"
 msgid "parent authorization date"
 msgstr "data di autorizzazione del genitore"
 
-#: .\users\models.py:56 .\users\models.py:116
+#: .\users\models.py:53
+msgid "likes on my posts"
+msgstr "mi piace ai miei post"
+
+#: .\users\models.py:54
+msgid "likes on my comments"
+msgstr "mi piace ai miei commenti"
+
+#: .\users\models.py:55
+msgid "comments on my posts"
+msgstr "commenti ai miei post"
+
+#: .\users\models.py:56
+msgid "new followers"
+msgstr "nuovi follower"
+
+#: .\users\models.py:57
+msgid "posts of people I follow"
+msgstr "post di chi seguo"
+
+#: .\users\models.py:58
+msgid "matches of my teams"
+msgstr "partite delle mie squadre"
+
+#: .\users\models.py:64 .\users\models.py:126
 msgid "user"
 msgstr "utente"
 
-#: .\users\models.py:57
+#: .\users\models.py:65
 msgid "users"
 msgstr "utenti"
 
-#: .\users\models.py:97
+#: .\users\models.py:107
 msgid "player"
 msgstr "calciatore"
 
-#: .\users\models.py:98
+#: .\users\models.py:108
 msgid "coach"
 msgstr "allenatore"
 
-#: .\users\models.py:99
+#: .\users\models.py:109
 msgid "executive"
 msgstr "dirigente"
 
-#: .\users\models.py:101 .\users\models.py:122
+#: .\users\models.py:111 .\users\models.py:132
 msgid "club"
 msgstr "società"
 
-#: .\users\models.py:118
+#: .\users\models.py:128
 msgid "club name"
 msgstr "nome della società"
 
-#: .\users\models.py:119
+#: .\users\models.py:129
 msgid "VAT number"
 msgstr "partita IVA"
 
-#: .\users\models.py:123
+#: .\users\models.py:133
 msgid "clubs"
 msgstr "società"

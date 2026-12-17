@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:29+0100\n"
+"POT-Creation-Date: 2026-12-15 17:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,142 +17,144 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: .\teams\models.py:35
+#: .\teams\models.py:39
 msgid "Goalkeeper"
 msgstr "Portiere"
 
-#: .\teams\models.py:36
+#: .\teams\models.py:40
 msgid "Defender"
 msgstr "Difensore"
 
-#: .\teams\models.py:37
+#: .\teams\models.py:41
 msgid "Midfielder"
 msgstr "Centrocampista"
 
-#: .\teams\models.py:38
+#: .\teams\models.py:42
 msgid "Forward"
 msgstr "Attaccante"
 
-#: .\teams\models.py:42
+#: .\teams\models.py:46
 msgid "Head coach"
 msgstr "Primo allenatore"
 
-#: .\teams\models.py:43
+#: .\teams\models.py:47
 msgid "Assistant coach"
 msgstr "Vice allenatore"
 
-#: .\teams\models.py:44
+#: .\teams\models.py:48
 msgid "Goalkeeper coach"
 msgstr "Preparatore dei portieri"
 
-#: .\teams\models.py:45
+#: .\teams\models.py:49
 msgid "Fitness coach"
 msgstr "Preparatore atletico"
 
-#: .\teams\models.py:46
+#: .\teams\models.py:50
 msgid "Other"
 msgstr "Altro"
 
-#: .\teams\models.py:50
+#: .\teams\models.py:54
 msgid "President"
 msgstr "Presidente"
 
-#: .\teams\models.py:51
+#: .\teams\models.py:55
 msgid "Administrator"
 msgstr "Amministratore"
 
-#: .\teams\models.py:55
+#: .\teams\models.py:75
 msgid "name"
 msgstr "nome"
 
-#: .\teams\models.py:56 .\teams\models.py:184
+#: .\teams\models.py:76 .\teams\models.py:213
 msgid "club"
 msgstr "società"
 
-#: .\teams\models.py:59 .\teams\models.py:129 .\teams\models.py:152
+#: .\teams\models.py:82 .\teams\models.py:158 .\teams\models.py:181
 msgid "team"
 msgstr "squadra"
 
-#: .\teams\models.py:60
+#: .\teams\models.py:83
 msgid "teams"
 msgstr "squadre"
 
-#: .\teams\models.py:101
+#: .\teams\models.py:129
 msgid "start date"
 msgstr "data di inizio"
 
-#: .\teams\models.py:102
+#: .\teams\models.py:130
 msgid "end date"
 msgstr "data di fine"
 
-#: .\teams\models.py:121
+#: .\teams\models.py:150
 msgid "The end date cannot be before the start date."
 msgstr "La data di fine non può essere precedente alla data di inizio."
 
-#: .\teams\models.py:127
+#: .\teams\models.py:156
 msgid "player"
 msgstr "calciatore"
 
-#: .\teams\models.py:130
+#: .\teams\models.py:159
 msgid "position"
 msgstr "ruolo"
 
-#: .\teams\models.py:133
+#: .\teams\models.py:162
 msgid "registration"
 msgstr "tesseramento"
 
-#: .\teams\models.py:134
+#: .\teams\models.py:163
 msgid "registrations"
 msgstr "tesseramenti"
 
-#: .\teams\models.py:140
+#: .\teams\models.py:169
 msgid "This player already has a registration in this period."
 msgstr "Questo calciatore ha già un tesseramento in questo periodo."
 
-#: .\teams\models.py:150
+#: .\teams\models.py:179
 msgid "coach"
 msgstr "allenatore"
 
-#: .\teams\models.py:154
+#: .\teams\models.py:183
 msgid "coach type"
 msgstr "tipo di allenatore"
 
-#: .\teams\models.py:158
+#: .\teams\models.py:187
 msgid "assignment"
 msgstr "incarico"
 
-#: .\teams\models.py:159
+#: .\teams\models.py:188
 msgid "assignments"
 msgstr "incarichi"
 
-#: .\teams\models.py:166
+#: .\teams\models.py:195
 msgid "This coach already has an assignment with this team in this period."
-msgstr "Questo allenatore ha già un incarico con questa squadra in questo periodo."
+msgstr ""
+"Questo allenatore ha già un incarico con questa squadra in questo periodo."
 
-#: .\teams\models.py:172
+#: .\teams\models.py:201
 msgid "This team already has a head coach in this period."
 msgstr "Questa squadra ha già un primo allenatore in questo periodo."
 
-#: .\teams\models.py:182
+#: .\teams\models.py:211
 msgid "executive"
 msgstr "dirigente"
 
-#: .\teams\models.py:185
+#: .\teams\models.py:214
 msgid "role"
 msgstr "ruolo"
 
-#: .\teams\models.py:188
+#: .\teams\models.py:217
 msgid "directorship"
 msgstr "dirigenza"
 
-#: .\teams\models.py:189
+#: .\teams\models.py:218
 msgid "directorships"
 msgstr "storico dirigenze"
 
-#: .\teams\models.py:196
+#: .\teams\models.py:225
 msgid "This executive already has a role in this club in this period."
-msgstr "Questo dirigente ha già una carica in questa società in questo periodo."
+msgstr ""
+"Questo dirigente ha già una carica in questa società in questo periodo."
 
-#: .\teams\models.py:202
+#: .\teams\models.py:231
 msgid "This club already has a president in this period."
 msgstr "Questa società ha già un presidente in questo periodo."

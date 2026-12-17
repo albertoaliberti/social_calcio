@@ -7,8 +7,8 @@ From the ER diagrams:
 - Assignment   -> INCARICO, a user working as a coach for a team.
 - Directorship -> STORICO_DIRIGENZA, a user running a club as an executive.
 
-These periods are what gives a user their roles: a period with no end date is
-still ongoing, so the user currently has that role.
+These periods are what gives a user their roles: a user has a role while one
+of its periods is active (start <= today <= end; no end date = still ongoing).
 
 Overlap rules are PostgreSQL exclusion constraints, so the database enforces
 them (also under concurrent requests) and Django shows them as validation
@@ -20,12 +20,16 @@ errors in forms (Model.validate_constraints):
   and a club has one president at a time.
 """
 
+from typing import ClassVar
+
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.postgres.constraints import ExclusionConstraint
 from django.contrib.postgres.fields import DateRangeField, RangeBoundary, RangeOperators
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from users.models import Club
@@ -51,9 +55,28 @@ class DirectorshipRole(models.TextChoices):
     ADMINISTRATOR = "administrator", _("Administrator")
 
 
+class TeamQuerySet(models.QuerySet):
+    def of_user(self, user, day):
+        """Teams where the user has a registration or assignment active on `day`."""
+        return self.filter(
+            Q(pk__in=Registration.objects.active_on(day).filter(player=user).values("team"))
+            | Q(pk__in=Assignment.objects.active_on(day).filter(coach=user).values("team"))
+        )
+
+    def members(self, day):
+        """Users with a registration or assignment active on `day` in these teams."""
+        return get_user_model().objects.filter(
+            Q(pk__in=Registration.objects.active_on(day).filter(team__in=self).values("player"))
+            | Q(pk__in=Assignment.objects.active_on(day).filter(team__in=self).values("coach"))
+        )
+
+
 class Team(models.Model):
     name = models.CharField(_("name"), max_length=100)
     club = models.ForeignKey(Club, on_delete=models.CASCADE, verbose_name=_("club"))
+
+    # typed as the queryset so the type checker sees its custom methods
+    objects: ClassVar[TeamQuerySet] = TeamQuerySet.as_manager()  # pyright: ignore[reportAssignmentType, reportIncompatibleVariableOverride]
 
     class Meta:
         verbose_name = _("team")
@@ -89,9 +112,15 @@ def no_overlap(name, *same_fields, message, condition=None):
 
 
 class PeriodQuerySet(models.QuerySet):
+    def active_on(self, day):
+        """Periods including the given day (both ends inclusive)."""
+        return self.filter(
+            Q(end_date__isnull=True) | Q(end_date__gte=day), start_date__lte=day
+        )
+
     def current(self):
-        """Periods still ongoing (no end date)."""
-        return self.filter(end_date__isnull=True)
+        """Periods active today."""
+        return self.active_on(timezone.localdate())
 
 
 class Period(models.Model):
@@ -100,7 +129,8 @@ class Period(models.Model):
     start_date = models.DateField(_("start date"))
     end_date = models.DateField(_("end date"), null=True, blank=True)
 
-    objects = PeriodQuerySet.as_manager()
+    # typed as the queryset so the type checker sees its custom methods
+    objects: ClassVar[PeriodQuerySet] = PeriodQuerySet.as_manager()  # pyright: ignore[reportAssignmentType, reportIncompatibleVariableOverride]
 
     class Meta:
         abstract = True

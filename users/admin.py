@@ -51,6 +51,19 @@ class UserAdmin(BaseUserAdmin):
         (_("Body data"), {"fields": ("weight", "height")}),
         (_("Parent authorization"), {"fields": ("parent", "parent_authorization_date")}),
         (
+            _("Notification preferences"),
+            {
+                "fields": (
+                    "notify_post_likes",
+                    "notify_comment_likes",
+                    "notify_comments",
+                    "notify_follows",
+                    "notify_posts",
+                    "notify_matches",
+                )
+            },
+        ),
+        (
             _("Permissions"),
             {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")},
         ),

@@ -22,6 +22,8 @@ def make_user(username):
         username,
         f"{username}@example.com",
         "pw",
+        first_name=username.capitalize(),
+        last_name="Test",
         birth_date=date(2000, 1, 1),
         gender=User.Gender.MALE,
     )

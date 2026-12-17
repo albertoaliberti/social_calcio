@@ -1,0 +1,170 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-15 17:37+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: .\matches\admin.py:33
+msgid "score"
+msgstr "risultato"
+
+#: .\matches\admin.py:37
+msgid "status"
+msgstr "stato"
+
+#: .\matches\models.py:37
+msgid "Scheduled"
+msgstr "Programmata"
+
+#: .\matches\models.py:38
+msgid "Live"
+msgstr "In corso"
+
+#: .\matches\models.py:39
+msgid "Finished"
+msgstr "Terminata"
+
+#: .\matches\models.py:44
+msgid "home team"
+msgstr "squadra di casa"
+
+#: .\matches\models.py:47
+msgid "away team"
+msgstr "squadra ospite"
+
+#: .\matches\models.py:49
+msgid "kickoff"
+msgstr "calcio d'inizio"
+
+#: .\matches\models.py:51
+msgid "end"
+msgstr "fine"
+
+#: .\matches\models.py:51
+msgid "Leave empty for kickoff + 2 hours."
+msgstr "Lasciare vuoto per calcio d'inizio + 2 ore."
+
+#: .\matches\models.py:53
+msgid "home score"
+msgstr "gol squadra di casa"
+
+#: .\matches\models.py:54
+msgid "away score"
+msgstr "gol squadra ospite"
+
+#: .\matches\models.py:57 .\matches\models.py:140
+msgid "match"
+msgstr "partita"
+
+#: .\matches\models.py:58
+msgid "matches"
+msgstr "partite"
+
+#: .\matches\models.py:63
+msgid "A team cannot play against itself."
+msgstr "Una squadra non può giocare contro sé stessa."
+
+#: .\matches\models.py:100
+msgid "One of these teams already has a match at this time."
+msgstr "Una di queste squadre ha già una partita in questo orario."
+
+#: .\matches\models.py:115
+msgid "The end must be after the kickoff."
+msgstr "La fine deve essere successiva al calcio d'inizio."
+
+#: .\matches\models.py:175
+msgid "coach"
+msgstr "allenatore"
+
+#: .\matches\models.py:179
+msgid "match coach"
+msgstr "allenatore della partita"
+
+#: .\matches\models.py:180
+msgid "match coaches"
+msgstr "allenatori della partita"
+
+#: .\matches\models.py:185
+msgid "This coach is already in this match."
+msgstr "Questo allenatore è già in questa partita."
+
+#: .\matches\models.py:199
+msgid "This coach has no assignment with these teams on the match day."
+msgstr ""
+"Questo allenatore non ha un incarico con queste squadre nel giorno della "
+"partita."
+
+#: .\matches\models.py:200
+msgid "This coach is already in another match at the same time."
+msgstr "Questo allenatore è già in un'altra partita nello stesso orario."
+
+#: .\matches\models.py:206
+msgid "player"
+msgstr "calciatore"
+
+#: .\matches\models.py:208
+msgid "goals"
+msgstr "gol"
+
+#: .\matches\models.py:209
+msgid "assists"
+msgstr "assist"
+
+#: .\matches\models.py:211
+msgid "minute in"
+msgstr "minuto di ingresso"
+
+#: .\matches\models.py:211
+msgid "0 = starter, empty = on the bench."
+msgstr "0 = titolare, vuoto = in panchina."
+
+#: .\matches\models.py:214
+msgid "minute out"
+msgstr "minuto di uscita"
+
+#: .\matches\models.py:214
+msgid "Empty = until the end."
+msgstr "Vuoto = fino alla fine."
+
+#: .\matches\models.py:218
+msgid "match player"
+msgstr "calciatore della partita"
+
+#: .\matches\models.py:219
+msgid "match players"
+msgstr "calciatori della partita"
+
+#: .\matches\models.py:224
+msgid "This player is already in this match."
+msgstr "Questo calciatore è già in questa partita."
+
+#: .\matches\models.py:231
+msgid "A player can only go out after coming in."
+msgstr "Un calciatore può uscire solo dopo essere entrato."
+
+#: .\matches\models.py:238
+msgid "A player who did not play cannot have goals or assists."
+msgstr "Un calciatore che non ha giocato non può avere gol o assist."
+
+#: .\matches\models.py:253
+msgid "This player is not registered with these teams on the match day."
+msgstr ""
+"Questo calciatore non è tesserato con queste squadre nel giorno della "
+"partita."
+
+#: .\matches\models.py:254
+msgid "This player is already in another match at the same time."
+msgstr "Questo calciatore è già in un'altra partita nello stesso orario."

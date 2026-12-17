@@ -49,6 +49,14 @@ class User(AbstractUser):
         _("parent authorization date"), null=True, blank=True
     )
 
+    # notification preferences: one per kind of event (see notifications.Notifiable)
+    notify_post_likes = models.BooleanField(_("likes on my posts"), default=True)
+    notify_comment_likes = models.BooleanField(_("likes on my comments"), default=True)
+    notify_comments = models.BooleanField(_("comments on my posts"), default=True)
+    notify_follows = models.BooleanField(_("new followers"), default=True)
+    notify_posts = models.BooleanField(_("posts of people I follow"), default=True)
+    notify_matches = models.BooleanField(_("matches of my teams"), default=True)
+
     # for createsuperuser
     REQUIRED_FIELDS = ["email", "first_name", "last_name", "birth_date", "gender"]
 

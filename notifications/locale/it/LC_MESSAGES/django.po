@@ -1,0 +1,50 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-15 17:37+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: .\notifications\models.py:35
+msgid "recipient"
+msgstr "destinatario"
+
+#: .\notifications\models.py:38
+msgid "event type"
+msgstr "tipo di evento"
+
+#: .\notifications\models.py:40
+msgid "event id"
+msgstr "id evento"
+
+#: .\notifications\models.py:42
+msgid "created at"
+msgstr "creata il"
+
+#: .\notifications\models.py:43
+msgid "read at"
+msgstr "letta il"
+
+#: .\notifications\models.py:49
+msgid "notification"
+msgstr "notifica"
+
+#: .\notifications\models.py:50
+msgid "notifications"
+msgstr "notifiche"
+
+#: .\notifications\models.py:60
+msgid "This user already has a notification for this event."
+msgstr "Questo utente ha già una notifica per questo evento."
