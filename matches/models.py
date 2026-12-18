@@ -19,7 +19,6 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.postgres.constraints import ExclusionConstraint
 from django.contrib.postgres.fields import ArrayField, DateTimeRangeField, RangeOperators
-from django.contrib.postgres.indexes import OpClass
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
@@ -68,20 +67,18 @@ class Match(Notifiable):
             ),
             # A team cannot play two matches at the same time: the two teams of a
             # match, as an integer array, must not share a team with an
-            # overlapping match ('&&' on arrays needs the intarray extension).
+            # overlapping match ('&&' on arrays in a GiST index needs the intarray
+            # extension, which also makes its gist__int_ops the default).
             ExclusionConstraint(
                 name="match_no_overlap_team",
                 expressions=[
                     (
-                        OpClass(
-                            models.Func(
-                                Cast("home_team", models.IntegerField()),
-                                Cast("away_team", models.IntegerField()),
-                                function="ARRAY",
-                                template="%(function)s[%(expressions)s]",
-                                output_field=ArrayField(models.IntegerField()),
-                            ),
-                            name="gist__int_ops",
+                        models.Func(
+                            Cast("home_team", models.IntegerField()),
+                            Cast("away_team", models.IntegerField()),
+                            function="ARRAY",
+                            template="%(function)s[%(expressions)s]",
+                            output_field=ArrayField(models.IntegerField()),
                         ),
                         RangeOperators.OVERLAPS,
                     ),
@@ -166,6 +163,7 @@ class MatchParticipant(models.Model):
         )
         if match.pk:
             overlapping = overlapping.exclude(match=match)
+        
         if overlapping.exists():
             raise ValidationError(overlap_message)
 

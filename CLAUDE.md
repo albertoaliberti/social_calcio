@@ -37,7 +37,7 @@ Nessun modello per ruolo: esistono solo `User` (app `users`) e `Club` (account s
 ## Partite (app `matches`)
 
 - `Match`: `home_team`, `away_team`, `kickoff`, `end` (se vuota = `kickoff` + 2 ore, impostata in `clean()` e `save()`), `home_score`/`away_score` (predefinito 0). Lo stato (`status`: programmata, in corso, terminata) è calcolato dall'ora; un rinvio cambia la data, un annullamento cancella la partita.
-  - Vincoli: casa ≠ ospite; `end > kickoff` (anche in `clean()` sul campo `end`, come per `Period`); una squadra non gioca due partite sovrapposte (`ExclusionConstraint` su `ARRAY[home, away]` con `gist__int_ops` di `intarray` + `TSTZRANGE(kickoff, end)`).
+  - Vincoli: casa ≠ ospite; `end > kickoff` (anche in `clean()` sul campo `end`, come per `Period`); una squadra non gioca due partite sovrapposte (`ExclusionConstraint` su `ARRAY[home, away]` + `TSTZRANGE(kickoff, end)`; con `intarray` la classe GiST per gli array di interi è già quella predefinita, niente `OpClass`).
 - `MatchCoach` (supervisione) e `MatchPlayer` (convocati e statistiche) ereditano da `MatchParticipant`:
   - unico partita + persona;
   - `clean()` via `validate_participation()`: incarico/tesseramento con una delle due squadre nel giorno della partita, e nessuna altra partita sovrapposta (controllo tra tabelle, quindi solo in validazione).
