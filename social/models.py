@@ -44,10 +44,12 @@ class FollowerData(models.Model):
         ]
 
 
-class Post(models.Model):
+class StoryPost(models.Model):
+    class Meta: 
+        abstract = True
+
     media = MediaField()
     time = models.DateTimeField(auto_now_add=True)
-    text = models.TextField()
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     _match = models.ForeignKey(Match, on_delete=models.SET_NULL, null=True, blank=True)
     visibility = models.CharField(choices=PostVisibility.choices)
@@ -97,6 +99,10 @@ class Post(models.Model):
     objects = Manager.as_manager()
 
 
+class Post(StoryPost):
+    text = models.TextField()
+
+
 class PostLike(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
@@ -112,12 +118,8 @@ class PostComment(models.Model):
     comment = models.TextField()
 
 
-class Story(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    media = MediaField()
-    time = models.DateTimeField(auto_now_add=True)
-
-    class Manager(models.QuerySet):
+class Story(StoryPost):
+    class Manager(StoryPost.Manager):
         def active(self):
             return self.filter(time__gte=timezone.localtime() - timedelta(hours=24))
 

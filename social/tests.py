@@ -75,11 +75,6 @@ class PostTests(SocialTestCase):
     def test_text_is_required(self):
         self.assertInvalid("text", self.new_post(text=""))
 
-    def test_visibility_must_be_one_of_the_choices(self):
-        for visibility in ("", "unknown"):
-            with self.subTest(visibility):
-                self.assertInvalid("visibility", self.new_post(visibility=visibility))
-
     # --- accepted ------------------------------------------------------------
 
     def test_time_is_set_by_the_server(self):
@@ -110,8 +105,11 @@ class PostTests(SocialTestCase):
         self.assertEqual(list(Post.objects.all()), [post_of_anna])
 
 
-class PostVisibilityTests(SocialTestCase):
-    """Paolo, the author, plays for Roma. The team that counts is the one on the day of the post."""
+class VisibilityTests:
+    """The same rules for posts and stories: the classes below set `model` and create().
+
+    Paolo, the author, plays for Roma. The team that counts is the one on the day of publication.
+    """
 
     def setUp(self):
         super().setUp()
@@ -140,77 +138,90 @@ class PostVisibilityTests(SocialTestCase):
             player=self.users[name], team=team, start=start, end=end
         )
 
-    def create_post_in(self, year, visibility):
-        post = self.create_post(visibility=visibility)
+    def create_in(self, year, visibility):
+        item = self.create(visibility=visibility)
         # auto_now_add ignores the time given to create(): only update() can change it
-        Post.objects.filter(pk=post.pk).update(
+        self.model.objects.filter(pk=item.pk).update(
             time=datetime(year, 6, 1, 12, tzinfo=dt_timezone.utc)
         )
-        return post
+        return item
 
-    def assertVisibleTo(self, post, *names):
-        """Those users see the post, all the others do not."""
+    def assertVisibleTo(self, item, *names):
+        """Those users see it, all the others do not."""
         visible_to = [
             name
             for name, user in self.users.items()
-            if Post.objects.visible_by(user).filter(pk=post.pk).exists()
+            if self.model.objects.visible_by(user).filter(pk=item.pk).exists()
         ]
         self.assertCountEqual(visible_to, names)
 
     def test_everyone(self):
-        self.assertVisibleTo(self.create_post_in(2026, PostVisibility.everyone), *self.users)
+        self.assertVisibleTo(self.create_in(2026, PostVisibility.everyone), *self.users)
 
     def test_followers(self):
         """The users followed by the author do not see it: they have to follow him."""
         self.assertVisibleTo(
-            self.create_post_in(2026, PostVisibility.followers), "author", "follower"
+            self.create_in(2026, PostVisibility.followers), "author", "follower"
         )
 
     def test_team(self):
         self.assertVisibleTo(
-            self.create_post_in(2026, PostVisibility.team), "author", "teammate", "newcomer"
+            self.create_in(2026, PostVisibility.team), "author", "teammate", "newcomer"
         )
 
     def test_team_before_the_transfers(self):
         self.assertVisibleTo(
-            self.create_post_in(2024, PostVisibility.team), "author", "teammate", "former"
+            self.create_in(2024, PostVisibility.team), "author", "teammate", "former"
         )
 
     def test_society(self):
         self.assertVisibleTo(
-            self.create_post_in(2026, PostVisibility.society),
+            self.create_in(2026, PostVisibility.society),
             "author", "teammate", "same society", "newcomer",
         )
 
     def test_society_before_the_transfers(self):
         self.assertVisibleTo(
-            self.create_post_in(2024, PostVisibility.society),
+            self.create_in(2024, PostVisibility.society),
             "author", "teammate", "same society", "former",
         )
 
     def test_author_without_team_sees_their_own_posts(self):
         for visibility in PostVisibility:
             with self.subTest(visibility):
-                post = self.create_post(user=self.anna, visibility=visibility)
-                self.assertIn(post, Post.objects.visible_by(self.anna))
+                item = self.create(user=self.anna, visibility=visibility)
+                self.assertIn(item, self.model.objects.visible_by(self.anna))
 
     def test_two_users_without_team_are_not_teammates(self):
         marco = create_user("marco")
         for visibility in (PostVisibility.team, PostVisibility.society):
             with self.subTest(visibility):
-                post = self.create_post(user=marco, visibility=visibility)
-                self.assertNotIn(post, Post.objects.visible_by(self.anna))
+                item = self.create(user=marco, visibility=visibility)
+                self.assertNotIn(item, self.model.objects.visible_by(self.anna))
 
-    def test_post_is_not_repeated(self):
-        """A teammate who is also a follower still sees the post once."""
+    def test_it_is_not_repeated(self):
+        """A teammate who is also a follower still sees it once."""
         FollowerData.objects.create(follower=self.users["teammate"], followed=self.paolo)
-        post = self.create_post(visibility=PostVisibility.team)
-        visible = Post.objects.visible_by(self.users["teammate"])
-        self.assertEqual(list(visible.filter(pk=post.pk)), [post])
+        item = self.create(visibility=PostVisibility.team)
+        visible = self.model.objects.visible_by(self.users["teammate"])
+        self.assertEqual(list(visible.filter(pk=item.pk)), [item])
 
     def test_it_makes_one_query(self):
         with self.assertNumQueries(1):
-            list(Post.objects.visible_by(self.users["teammate"]))
+            list(self.model.objects.visible_by(self.users["teammate"]))
+
+    def test_visibility_must_be_one_of_the_choices(self):
+        for visibility in ("", "unknown"):
+            with self.subTest(visibility), self.assertRaises(ValidationError) as error:
+                self.create(visibility=visibility)
+            self.assertEqual(list(error.exception.message_dict), ["visibility"])
+
+
+class PostVisibilityTests(VisibilityTests, SocialTestCase):
+    model = Post
+
+    def create(self, **fields):
+        return self.create_post(**fields)
 
 
 class PostMediaTests(SocialTestCase):
@@ -412,7 +423,15 @@ class StoryTestCase(SocialTestCase):
         self.story = self.create_story()
 
     def new_story(self, **fields):
-        return Story(**{"user": self.paolo, "media": media(), **fields})
+        return Story(
+            **{
+                "user": self.paolo,
+                "media": media(),
+                "_match": self.match,
+                "visibility": PostVisibility.everyone,
+                **fields,
+            }
+        )
 
     def create_story(self, **fields):
         story = self.new_story(**fields)
@@ -451,11 +470,21 @@ class StoryTests(StoryTestCase):
     def test_time_is_set_by_the_server(self):
         self.assertCreatedNow(self.create_story)
 
+    def test_match_is_optional(self):
+        story = self.create_story(_match=None)
+        story.refresh_from_db()
+        self.assertIsNone(story._match)
+
     def test_user_can_publish_many_stories(self):
         second = self.create_story()
         self.assertCountEqual(Story.objects.filter(user=self.paolo), [self.story, second])
 
     # --- deletion ------------------------------------------------------------
+
+    def test_deleting_a_match_keeps_its_stories(self):
+        self.match.delete()
+        self.story.refresh_from_db()
+        self.assertIsNone(self.story._match)
 
     def test_deleting_a_story_deletes_only_its_views(self):
         other_story = self.create_story()
@@ -503,6 +532,25 @@ class ActiveStoryTests(StoryTestCase):
         self.assertEqual(
             list(Story.objects.filter(user=self.anna).active()), [story_of_anna]
         )
+
+
+class StoryVisibilityTests(VisibilityTests, StoryTestCase):
+    model = Story
+
+    def create(self, **fields):
+        return self.create_story(**fields)
+
+    def test_visible_by_and_active_can_be_combined(self):
+        """Only the recent stories that the user can see, in whatever order they are called."""
+        follower = self.users["follower"]
+        visible = self.create(visibility=PostVisibility.followers)
+        self.create(visibility=PostVisibility.team)
+        expired = self.create(visibility=PostVisibility.followers)
+        Story.objects.filter(pk=expired.pk).update(time=timezone.now() - timedelta(days=2))
+
+        expected = [self.story, visible]
+        self.assertCountEqual(Story.objects.visible_by(follower).active(), expected)
+        self.assertCountEqual(Story.objects.active().visible_by(follower), expected)
 
 
 class StoryViewTests(StoryTestCase):
