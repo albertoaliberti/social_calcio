@@ -1,6 +1,5 @@
 from datetime import date
 from zoneinfo import ZoneInfo
-
 from django.forms import ValidationError
 from django.conf import settings
 from django.db import models
@@ -101,7 +100,7 @@ class CalledUpPlayer(models.Model):
 
 class CalledUpMinuteStat(models.Model):
     called_up_player = models.ForeignKey(CalledUpPlayer, on_delete=models.CASCADE)
-    minute = models.IntegerField()
+    minute = models.PositiveIntegerField()
 
     class Meta:
         abstract = True

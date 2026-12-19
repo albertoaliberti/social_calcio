@@ -1,10 +1,11 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
-from django.db.models import Q
+from django.db.models import F, Q
+from django.db.models.expressions import Combinable
 from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
 from django.db.models.functions import Coalesce
-from datetime import date
+from datetime import date, datetime
 from users.choices import TipoAllenatoreChoices
 from django.utils import timezone
 from utils.models import WithDateRangeMixin
@@ -36,10 +37,11 @@ class User(AbstractUser):
 
         return super().clean()
 
-    def team_at(self, day: date) -> "Team | None":
+    def team_at(self, day: date | datetime) -> Team | None:
+        if isinstance(day, datetime):
+            day = day.date()
         history = self.teamplayerhistory_set.overlapping_date(day).first()  # type: ignore
         return history.team if history else None
-
 
 class Society(models.Model):
     name = models.CharField(_("name"), max_length=150, unique=True)

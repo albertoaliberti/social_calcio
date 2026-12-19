@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "users",
     'utils',
     'matches',
+    "social",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -130,6 +131,9 @@ AUTH_USER_MODEL = "users.User"
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+
+MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_URL = "media/"
 
 
 # Email
